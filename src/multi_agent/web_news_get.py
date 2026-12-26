@@ -11,15 +11,19 @@ def google(text):
         "num": 10,
     }
 
-    news_list = []
     for i in range(retry_attempt):
         try:
             search = GoogleSearch(params)
             results = search.get_dict()
             organic_results = results.get("organic_results", [])
+            news_list = []
             for doc in organic_results:
-                news_list.append('\"'+ doc['title']+ '\\n' + doc["snippet"] +'\"')
-
+                if not isinstance(doc, dict):
+                    continue
+                title, snippet = doc.get("title"), doc.get("snippet")
+                if not isinstance(title, str) or not isinstance(snippet, str):
+                    continue
+                news_list.append('"' + title + '\\n' + snippet + '"')
             return news_list
         except Exception as e:
             print(f"Attempt {i+1} failed: {e}")
